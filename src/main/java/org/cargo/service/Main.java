@@ -5,6 +5,7 @@ import org.cargo.service.billing.VanLogistics;
 import org.cargo.service.model.LoaderService;
 import org.cargo.service.model.UserVan;
 import org.cargo.service.model.Van;
+import org.cargo.service.repository.VanRepository;
 import org.cargo.service.service.impl.EmailNotification;
 
 import java.time.LocalDate;
@@ -19,6 +20,7 @@ import org.cargo.service.exception.DuplicateVanException;
 import org.cargo.service.exception.InvalidEmailException;
 
 public class Main {
+
 
     // Оплата с обработкой всех проверяемых ошибок
     private static void pay(VanLogistics logistics, String email) {
@@ -71,12 +73,15 @@ public class Main {
     }
 
     public static void main(String[] args) {
+        VanRepository repository = new VanRepository("jdbc:h2:./data/cargo_db");
+        repository.initDatabase();
+        System.out.println("База данных создана");
         VanLogistics logistics = new VanLogistics(new EmailNotification());
         LocalDate validUntil = LocalDate.of(2030, 12, 31);
 
         // Заполняем "базу данных"
-            List<String> emails = generateClients(logistics, 50);
-            System.out.println("Создано клиентов: " + emails.size());
+        List<String> emails = generateClients(logistics, 50);
+        System.out.println("Создано клиентов: " + emails.size());
 
 
 
