@@ -50,6 +50,7 @@ public class Main {
                         .size(faker.options().option(sizes))
                         .build();
                 van.setClientBalance(faker.number().numberBetween(5000, 150000));
+                van.setContact(faker.name().fullName(), "+7" + faker.number().digits(10));
 
                 int loadersCount = faker.number().numberBetween(0, 4);
                 for (int i = 0; i < loadersCount; i++) {

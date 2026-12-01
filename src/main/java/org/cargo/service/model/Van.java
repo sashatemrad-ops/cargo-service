@@ -4,6 +4,7 @@ import lombok.ToString;
 import org.cargo.service.exception.InvalidVanException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Pattern;
 
 
 @Getter
@@ -17,12 +18,25 @@ public abstract class Van {
     private static final double LARGE_COEFFICIENT = 1.8;
     private double clientBalance = 0;
     private PromoCode promoCode;
+    private static final Pattern PHONE_PATTERN = Pattern.compile("^\\+?\\d{10,15}$");
+    private String ownerName;
+    private String phone;
 
     public void applyPromo(PromoCode promo) {
         if (promo == null || promo.getDiscountPercent() < 0 || promo.getDiscountPercent() > 100) {
             throw new InvalidVanException("Неверный промокод");
         }
         this.promoCode = promo;
+    }
+    public void setContact(String ownerName, String phone) {
+        if (ownerName == null || ownerName.isBlank()) {
+            throw new InvalidVanException("Имя владельца не может быть пустым");
+        }
+        if (phone == null || !PHONE_PATTERN.matcher(phone).matches()) {
+            throw new InvalidVanException("Некорректный телефон: " + phone);
+        }
+        this.ownerName = ownerName;
+        this.phone = phone;
     }
 
     protected double applyDiscount(double total) {
