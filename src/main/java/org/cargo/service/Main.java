@@ -75,6 +75,7 @@ public class Main {
     public static void main(String[] args) {
         VanRepository repository = new VanRepository("jdbc:h2:./data/cargo_db");
         repository.initDatabase();
+        System.out.println("Клиент сохранён");
         System.out.println("База данных создана");
         VanLogistics logistics = new VanLogistics(new EmailNotification());
         LocalDate validUntil = LocalDate.of(2030, 12, 31);
