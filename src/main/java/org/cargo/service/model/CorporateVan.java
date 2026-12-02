@@ -1,6 +1,9 @@
 package org.cargo.service.model;
 import lombok.Getter;
 import lombok.ToString;
+import java.sql.ResultSet;
+import java.util.Optional;
+import org.cargo.service.model.UserVan;
 import org.cargo.service.exception.InvalidVanException;
 @ToString
 @Getter

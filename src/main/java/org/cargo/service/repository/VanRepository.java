@@ -1,19 +1,14 @@
 package org.cargo.service.repository;
-import org.cargo.service.model.CorporateVan;
-import org.cargo.service.model.LoaderService;
-import org.cargo.service.model.PromoCode;
-import org.cargo.service.model.Van;
-import java.sql.PreparedStatement;
-import java.sql.Types;
+import org.cargo.service.model.*;
+
+import java.sql.*;
+
 import org.cargo.service.exception.DataAccessException;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.SQLException;
-import java.sql.Statement;
+import java.util.Optional;
 
 public class VanRepository {
 
@@ -98,5 +93,55 @@ public class VanRepository {
         } catch (SQLException e) {
             throw new DataAccessException("Ошибка сохранения клиента " + email, e);
         }
+    }
+    public Optional<Van> findByEmail(String email) {
+        String vanSql = "SELECT * FROM vans WHERE email = ?";
+        try (Connection connection = getConnection();
+             PreparedStatement vanStmt = connection.prepareStatement(vanSql)) {
+            vanStmt.setString(1, email);
+            try (ResultSet rs = vanStmt.executeQuery()) {
+                if (!rs.next()) {
+                    return Optional.empty();
+                }
+                return Optional.of(readVan(connection, email, rs));
+            }
+        } catch (SQLException e) {
+            throw new DataAccessException("Ошибка чтения клиента " + email, e);
+        }
+    }
+
+    private Van readVan(Connection connection, String email, ResultSet rs) throws SQLException {
+        String name = rs.getString("van_name");
+        double price = rs.getDouble("base_price");
+        String size = rs.getString("van_size");
+
+        Van van;
+        if ("CORPORATE".equals(rs.getString("van_type"))) {
+            van = new CorporateVan(name, price, size, rs.getInt("licenses_count"));
+        } else {
+            van = new UserVan(name, price, size);
+        }
+        van.setContact(rs.getString("owner_name"), rs.getString("phone"));
+        van.setClientBalance(rs.getDouble("client_balance"));
+
+        String promoCode = rs.getString("promo_code");
+        if (promoCode != null) {
+            van.applyPromo(new PromoCode(promoCode, rs.getDouble("promo_discount")));
+        }
+
+        String loaderSql = "SELECT * FROM van_loaders WHERE van_email = ?";
+        try (PreparedStatement loaderStmt = connection.prepareStatement(loaderSql)) {
+            loaderStmt.setString(1, email);
+            try (ResultSet loaderRs = loaderStmt.executeQuery()) {
+                while (loaderRs.next()) {
+                    van.addLoader(new LoaderService(
+                            loaderRs.getString("loader_name"),
+                            loaderRs.getDouble("price_per_hour"),
+                            loaderRs.getInt("hours"),
+                            loaderRs.getDate("expiration_date").toLocalDate()));
+                }
+            }
+        }
+        return van;
     }
 }

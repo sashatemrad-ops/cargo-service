@@ -15,6 +15,7 @@ import net.datafaker.Faker;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import org.cargo.service.exception.DuplicateVanException;
 import org.cargo.service.exception.InvalidEmailException;
@@ -75,6 +76,16 @@ public class Main {
     public static void main(String[] args) {
         VanRepository repository = new VanRepository("jdbc:h2:./data/cargo_db");
         repository.initDatabase();
+        Optional<Van> found = repository.findByEmail("test@mail.ru");
+        if (found.isPresent()) {
+            Van v = found.get();
+            System.out.println("Найден: " + v.getName() + ", баланс " + v.getClientBalance()
+                    + ", услуг " + v.getAppliedLoaders().size()
+                    + ", итог " + v.calculateFinalPrice());
+        } else {
+            System.out.println("Не найден");
+        }
+        System.out.println(repository.findByEmail("nobody@mail.ru").isPresent());
         System.out.println("Клиент сохранён");
         System.out.println("База данных создана");
         VanLogistics logistics = new VanLogistics(new EmailNotification());
