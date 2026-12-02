@@ -37,6 +37,19 @@ public class Main {
             System.out.println("Обработка оплаты для " + email + " завершена\n");
         }
     }
+    private static void ensureDemoClient(VanLogistics logistics, VanRepository repository, String email) {
+        if (repository.existsByEmail(email)) {
+            return;
+        }
+        UserVan van = new UserVan("Демо-фургон", 1000.0, "Малый фургон");
+        van.setClientBalance(1000000.0);
+        van.setContact("Демо Клиент", "+79990000000");
+        try {
+            logistics.registerSubscription(email, van);
+        } catch (DuplicateVanException e) {
+            System.out.println("Демо-клиент уже есть: " + e.getMessage());
+        }
+    }
     private static List<String> generateClients(VanLogistics logistics, int count) {
         Faker faker = new Faker();
         List<String> emails = new ArrayList<>();
@@ -77,27 +90,22 @@ public class Main {
         VanRepository repository = new VanRepository("jdbc:h2:./data/cargo_db");
         repository.initDatabase();
 
-        System.out.println(repository.existsByEmail("test@mail.ru"));
-        System.out.println(repository.existsByEmail("nobody@mail.ru"));
-        repository.updateBalance("test@mail.ru", 4000.0);
-        System.out.println(repository.findByEmail("test@mail.ru").get().getClientBalance());
-        List<Van> all = repository.findAll();
-        System.out.println("В базе клиентов: " + all.size());
-
-        System.out.println(repository.findByEmail("nobody@mail.ru").isPresent());
-        System.out.println("Клиент сохранён");
-        System.out.println("База данных создана");
-        VanLogistics logistics = new VanLogistics(new EmailNotification());
+        VanLogistics logistics = new VanLogistics(new EmailNotification(), repository);
         LocalDate validUntil = LocalDate.of(2030, 12, 31);
 
-        // Заполняем "базу данных"
-        List<String> emails = generateClients(logistics, 50);
-        System.out.println("Создано клиентов: " + emails.size());
+        // Заполняем базу только если она пустая
+        if (repository.findAll().isEmpty()) {
+            List<String> emails = generateClients(logistics, 50);
+            System.out.println("Первый запуск: создано клиентов " + emails.size());
+        } else {
+            System.out.println("Клиенты уже есть в базе, генерация пропущена");
+        }
 
-
+        String demoEmail = "demo@mail.ru";
+        ensureDemoClient(logistics, repository, demoEmail);
 
         System.out.println("--- Сценарий 1: успешная оплата ---");
-        pay(logistics, emails.get(0));
+        pay(logistics, demoEmail);
 
         System.out.println("--- Сценарий 2: несуществующий email ---");
         pay(logistics, "fake@mail.com");
@@ -111,11 +119,13 @@ public class Main {
         } finally {
             System.out.println("Сценарий 3 завершён\n");
         }
+
         System.out.println("--- Сценарий 4: просроченная услуга ---");
         try {
             Van old = new UserVan("Старый заказ", 1000.0, "Малый фургон");
             old.addLoader(new LoaderService("Грузчик-Акция", 500.0, 1, LocalDate.of(2020, 1, 1)));
             old.setClientBalance(5000.0);
+            old.setContact("Иван Петров", "+79990000001");
             logistics.registerSubscription("old@mail.ru", old);
         } catch (DuplicateVanException e) {
             System.out.println("Ошибка регистрации: " + e.getMessage());
@@ -126,6 +136,7 @@ public class Main {
         try {
             Van poor = new UserVan("Дорогой", 9000.0, "Большая фура");
             poor.setClientBalance(100.0);
+            poor.setContact("Мария Сидорова", "+79990000002");
             logistics.registerSubscription("poor@mail.ru", poor);
         } catch (DuplicateVanException e) {
             System.out.println("Ошибка регистрации: " + e.getMessage());
@@ -134,8 +145,7 @@ public class Main {
 
         System.out.println("--- Сценарий 6: повторная регистрация ---");
         try {
-            String existing = emails.get(0);
-            logistics.registerSubscription(existing, new UserVan("Копия", 1000.0, "Малый фургон"));
+            logistics.registerSubscription(demoEmail, new UserVan("Копия", 1000.0, "Малый фургон"));
         } catch (DuplicateVanException e) {
             System.out.println("Дубликат: " + e.getMessage());
         }
