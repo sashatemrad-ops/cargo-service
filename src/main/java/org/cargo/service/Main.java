@@ -76,6 +76,11 @@ public class Main {
     public static void main(String[] args) {
         VanRepository repository = new VanRepository("jdbc:h2:./data/cargo_db");
         repository.initDatabase();
+
+        System.out.println(repository.existsByEmail("test@mail.ru"));
+        System.out.println(repository.existsByEmail("nobody@mail.ru"));
+        repository.updateBalance("test@mail.ru", 4000.0);
+        System.out.println(repository.findByEmail("test@mail.ru").get().getClientBalance());
         List<Van> all = repository.findAll();
         System.out.println("В базе клиентов: " + all.size());
 

@@ -111,6 +111,30 @@ public class VanRepository {
             throw new DataAccessException("Ошибка чтения клиента " + email, e);
         }
     }
+    public boolean existsByEmail(String email) {
+        String sql = "SELECT 1 FROM vans WHERE email = ?";
+        try (Connection connection = getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, email);
+            try (ResultSet rs = statement.executeQuery()) {
+                return rs.next();
+            }
+        } catch (SQLException e) {
+            throw new DataAccessException("Ошибка проверки клиента " + email, e);
+        }
+    }
+
+    public void updateBalance(String email, double newBalance) {
+        String sql = "UPDATE vans SET client_balance = ? WHERE email = ?";
+        try (Connection connection = getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setDouble(1, newBalance);
+            statement.setString(2, email);
+            statement.executeUpdate();
+        } catch (SQLException e) {
+            throw new DataAccessException("Ошибка обновления баланса " + email, e);
+        }
+    }
     public List<Van> findAll() {
         String sql = "SELECT * FROM vans";
         try (Connection connection = getConnection();
