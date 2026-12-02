@@ -2,6 +2,8 @@ package org.cargo.service.repository;
 import org.cargo.service.model.*;
 
 import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.cargo.service.exception.DataAccessException;
 
@@ -107,6 +109,20 @@ public class VanRepository {
             }
         } catch (SQLException e) {
             throw new DataAccessException("Ошибка чтения клиента " + email, e);
+        }
+    }
+    public List<Van> findAll() {
+        String sql = "SELECT * FROM vans";
+        try (Connection connection = getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql);
+             ResultSet rs = statement.executeQuery()) {
+            List<Van> result = new ArrayList<>();
+            while (rs.next()) {
+                result.add(readVan(connection, rs.getString("email"), rs));
+            }
+            return result;
+        } catch (SQLException e) {
+            throw new DataAccessException("Ошибка чтения списка клиентов", e);
         }
     }
 

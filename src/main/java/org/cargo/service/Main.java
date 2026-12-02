@@ -76,15 +76,9 @@ public class Main {
     public static void main(String[] args) {
         VanRepository repository = new VanRepository("jdbc:h2:./data/cargo_db");
         repository.initDatabase();
-        Optional<Van> found = repository.findByEmail("test@mail.ru");
-        if (found.isPresent()) {
-            Van v = found.get();
-            System.out.println("Найден: " + v.getName() + ", баланс " + v.getClientBalance()
-                    + ", услуг " + v.getAppliedLoaders().size()
-                    + ", итог " + v.calculateFinalPrice());
-        } else {
-            System.out.println("Не найден");
-        }
+        List<Van> all = repository.findAll();
+        System.out.println("В базе клиентов: " + all.size());
+
         System.out.println(repository.findByEmail("nobody@mail.ru").isPresent());
         System.out.println("Клиент сохранён");
         System.out.println("База данных создана");
