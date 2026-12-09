@@ -87,7 +87,7 @@ public class VanLogistics {
     }
 
     // Оформление заказа и проведение оплаты
-    public void processPaymentByEmail(String email)
+    public double processPaymentByEmail(String email)
             throws VanNotFoundException, LoaderServiceExpiredException, InsufficientFundsException {
         Van van = repository.findByEmail(email)
                 .orElseThrow(() -> new VanNotFoundException(
@@ -111,5 +111,6 @@ public class VanLogistics {
         totalRevenue += finalPrice;
         String message = "Оформлен заказ на фургон: " + van.getName() + ". К оплате: " + finalPrice;
         notificationService.sendNotification(message, email);
+        return finalPrice;
     }
 }

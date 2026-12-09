@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="org.cargo.service.ui.MainController" prefWidth="1100.0" prefHeight="720.0">
+
+    <!-- Верхняя панель: заголовок и быстрая оплата -->
+    <top>
+        <HBox spacing="15.0" alignment="CENTER_LEFT"
+              style="-fx-background-color: #f0f4f8; -fx-border-color: #d9e2ec;">
+            <padding><Insets top="12" right="15" bottom="12" left="15"/></padding>
+            <Label text="CargoVan: панель оператора" style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <TextField fx:id="payEmailField" promptText="Email для оплаты (или выберите строку)" prefWidth="260.0"/>
+            <Button text="Провести оплату" onAction="#handlePay"
+                    style="-fx-background-color: #2b6cb0; -fx-text-fill: white; -fx-font-weight: bold;"/>
+        </HBox>
+    </top>
+
+    <!-- Центр: таблица клиентов -->
+    <center>
+        <TableView fx:id="vansTable">
+            <columns>
+                <TableColumn fx:id="emailCol" text="Email клиента" prefWidth="180.0"/>
+                <TableColumn fx:id="phoneCol" text="Телефон" prefWidth="130.0"/>
+                <TableColumn fx:id="ownerCol" text="Владелец / Компания" prefWidth="170.0"/>
+                <TableColumn fx:id="typeCol" text="Тип" prefWidth="110.0"/>
+                <TableColumn fx:id="sizeCol" text="Размер фургона" prefWidth="130.0"/>
+                <TableColumn fx:id="priceCol" text="К оплате (руб.)" prefWidth="110.0"/>
+                <TableColumn fx:id="loadersCol" text="Услуги грузчиков" prefWidth="200.0"/>
+            </columns>
+        </TableView>
+    </center>
+
+    <!-- Правая панель: форма регистрации нового клиента -->
+    <right>
+        <VBox spacing="6.0" prefWidth="290.0"
+              style="-fx-background-color: #fafafa; -fx-border-color: #e2e8f0;">
+            <padding><Insets top="15" right="15" bottom="15" left="15"/></padding>
+            <Label text="Новый клиент" style="-fx-font-size: 15px; -fx-font-weight: bold;"/>
+
+            <Label text="Email клиента:"/>
+            <TextField fx:id="emailField" promptText="user@example.com"/>
+
+            <Label text="Телефон:"/>
+            <TextField fx:id="phoneField" promptText="+79990000000"/>
+
+            <Label text="Имя владельца / Компания:"/>
+            <TextField fx:id="ownerField" promptText="Иван Иванов"/>
+
+            <Label text="Название фургона:"/>
+            <TextField fx:id="vanNameField" promptText="Газель"/>
+
+            <Label text="Тип клиента:"/>
+            <ComboBox fx:id="typeCombo" maxWidth="Infinity"/>
+
+            <Label text="Размер фургона:"/>
+            <ComboBox fx:id="sizeCombo" maxWidth="Infinity"/>
+
+            <Label text="Базовая стоимость (руб.):"/>
+            <TextField fx:id="priceField" promptText="1000"/>
+
+            <Label text="Баланс клиента (руб.):"/>
+            <TextField fx:id="balanceField" promptText="5000"/>
+
+            <Label text="Количество лицензий:"/>
+            <TextField fx:id="licensesField" text="1" disable="true"/>
+
+            <Label text="Услуги грузчиков:" style="-fx-font-weight: bold;"/>
+            <CheckBox fx:id="cbPacking" text="Упаковка (+300 руб.)"/>
+            <CheckBox fx:id="cbUnloading" text="Разгрузка (+400 руб.)"/>
+            <CheckBox fx:id="cbAssembly" text="Сборка мебели (+500 руб.)"/>
+
+            <Button text="Зарегистрировать" onAction="#handleRegister" maxWidth="Infinity"
+                    style="-fx-background-color: #2f855a; -fx-text-fill: white; -fx-font-weight: bold;"/>
+        </VBox>
+    </right>
+
+    <!-- Нижняя панель: аналитика (Stream API) -->
+    <bottom>
+        <HBox spacing="25.0" alignment="CENTER_LEFT"
+              style="-fx-background-color: #edf2f7; -fx-border-color: #cbd5e0;">
+            <padding><Insets top="10" right="15" bottom="10" left="15"/></padding>
+            <Label fx:id="totalClientsLabel" text="Активных клиентов: 0" style="-fx-font-weight: bold;"/>
+            <Label fx:id="totalRevenueLabel" text="Прогнозируемая выручка: 0.00 руб." style="-fx-font-weight: bold;"/>
+        </HBox>
+    </bottom>
+</BorderPane>
