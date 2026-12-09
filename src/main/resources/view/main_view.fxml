@@ -24,6 +24,7 @@
     <center>
         <TableView fx:id="vansTable">
             <columns>
+                <TableColumn fx:id="indexCol" prefWidth="45.0" text="№" />
                 <TableColumn fx:id="emailCol" text="Email клиента" prefWidth="180.0"/>
                 <TableColumn fx:id="phoneCol" text="Телефон" prefWidth="130.0"/>
                 <TableColumn fx:id="ownerCol" text="Владелец / Компания" prefWidth="170.0"/>
@@ -31,6 +32,7 @@
                 <TableColumn fx:id="sizeCol" text="Размер фургона" prefWidth="130.0"/>
                 <TableColumn fx:id="priceCol" text="К оплате (руб.)" prefWidth="110.0"/>
                 <TableColumn fx:id="loadersCol" text="Услуги грузчиков" prefWidth="200.0"/>
+                <TableColumn fx:id="statusCol" prefWidth="120.0" text="Статус" />
             </columns>
         </TableView>
     </center>

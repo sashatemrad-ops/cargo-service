@@ -12,6 +12,7 @@ import lombok.Setter;
 @ToString
 public abstract class Van {
     private String email;
+    private boolean paid = false;
     private final String name;
     private double price;
     private final String size;

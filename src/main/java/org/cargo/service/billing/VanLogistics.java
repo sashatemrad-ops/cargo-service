@@ -1,8 +1,10 @@
 package org.cargo.service.billing;
 
 import java.time.LocalDate;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
@@ -21,6 +23,8 @@ public class VanLogistics {
     // СТАТИЧЕСКАЯ ЧАСТЬ (Глобальный учет для всех менеджеров)
     private static int totalOrdersCount = 0;
     private static double totalRevenue = 0.0;
+
+    private final Set<String> paidEmails = new HashSet<>();
 
     // Статический метод для вывода итогов в конце
     public static void printGlobalStats() {
@@ -65,7 +69,13 @@ public class VanLogistics {
                 .collect(Collectors.groupingBy(Van::getSize, Collectors.counting()));
     }
     public List<Van> getAllVans() {
-        return repository.findAll();
+        List<Van> list = repository.findAll();
+        for (Van van : list) {
+            if (van.getEmail() != null && paidEmails.contains(van.getEmail().toLowerCase())) {
+                van.setPaid(true);
+            }
+        }
+        return list;
     }
 
     public int getTotalClientsCount() {
@@ -111,6 +121,7 @@ public class VanLogistics {
         totalRevenue += finalPrice;
         String message = "Оформлен заказ на фургон: " + van.getName() + ". К оплате: " + finalPrice;
         notificationService.sendNotification(message, email);
+        paidEmails.add(email.toLowerCase());
         return finalPrice;
     }
 }

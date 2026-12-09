@@ -5,6 +5,8 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.scene.control.TableCell;
+import javafx.beans.property.SimpleStringProperty;
 import javafx.scene.control.Alert;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
@@ -56,6 +58,8 @@ public class MainController {
     @FXML private CheckBox cbAssembly;
     @FXML private Label totalClientsLabel;
     @FXML private Label totalRevenueLabel;
+    @FXML private TableColumn<Van, Void> indexCol;
+    @FXML private TableColumn<Van, String> statusCol;
 
     private VanLogistics logistics;
     private final ObservableList<Van> tableData = FXCollections.observableArrayList();
@@ -106,6 +110,33 @@ public class MainController {
         });
 
         vansTable.setItems(tableData);
+        // 1. Нумерация строк: 1, 2, 3...
+        indexCol.setCellFactory(col -> new TableCell<>() {
+            @Override
+            protected void updateItem(Void item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty ? null : String.valueOf(getIndex() + 1));
+            }
+        });
+
+// 2. Статус оплаты с цветом
+        statusCol.setCellValueFactory(c -> new SimpleStringProperty(
+                c.getValue().isPaid() ? "Оплачено" : "Не оплачено"));
+        statusCol.setCellFactory(col -> new TableCell<>() {
+            @Override
+            protected void updateItem(String status, boolean empty) {
+                super.updateItem(status, empty);
+                if (empty || status == null) {
+                    setText(null);
+                    setStyle("");
+                } else {
+                    setText(status);
+                    setStyle("Оплачено".equals(status)
+                            ? "-fx-text-fill: #2e7d32; -fx-font-weight: bold;"
+                            : "-fx-text-fill: #c62828;");
+                }
+            }
+        });
     }
 
     @FXML
