@@ -18,7 +18,7 @@ public class VanRepository {
 
     public VanRepository(String url) {
         this.url = url;
-    }
+    }// з адр
 
     private Connection getConnection() throws SQLException {
         return DriverManager.getConnection(url);
@@ -161,6 +161,7 @@ public class VanRepository {
         } else {
             van = new UserVan(name, price, size);
         }
+        van.setEmail(email);
         van.setContact(rs.getString("owner_name"), rs.getString("phone"));
         van.setClientBalance(rs.getDouble("client_balance"));
 

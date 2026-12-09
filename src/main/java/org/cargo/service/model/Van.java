@@ -5,11 +5,13 @@ import org.cargo.service.exception.InvalidVanException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
-
+import lombok.Setter;
+@Setter
 
 @Getter
 @ToString
 public abstract class Van {
+    private String email;
     private final String name;
     private double price;
     private final String size;

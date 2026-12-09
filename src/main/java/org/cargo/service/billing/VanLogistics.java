@@ -64,6 +64,13 @@ public class VanLogistics {
         return repository.findAll().stream()
                 .collect(Collectors.groupingBy(Van::getSize, Collectors.counting()));
     }
+    public List<Van> getAllVans() {
+        return repository.findAll();
+    }
+
+    public int getTotalClientsCount() {
+        return repository.findAll().size();
+    }
 
     // Регистрация клиента: проверки, затем сохранение в базу
     public void registerSubscription(String email, Van van) throws DuplicateVanException {
